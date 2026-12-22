@@ -38,11 +38,22 @@ class ResourceCollector:
             self.collect_branch_data(shader_id, shader_call_branch)
 
     def collect_branch_data(self, shader_id, shader_call_branch):
+        valid_calls = []
+
         for branch_call in shader_call_branch.calls:
-            for resource_tag, data_map in self.shader_resources.items():
-                for source in data_map.sources:
-                    if source.shader_id == shader_id:
-                        self.collect_branch_call_resource(branch_call, resource_tag, source, data_map.layout)
+            try:
+                for resource_tag, data_map in self.shader_resources.items():
+                    for source in data_map.sources:
+                        if source.shader_id == shader_id:
+                            self.collect_branch_call_resource(branch_call, resource_tag, source, data_map.layout)
+            except Exception as e:
+                print(f"Warning! Skipped branch {shader_call_branch.shader_id} call {branch_call.call}: {e}")
+                continue
+            
+            valid_calls.append(branch_call)
+
+        shader_call_branch.calls = valid_calls
+
         for nested_branch in shader_call_branch.nested_branches:
             self.collect_branch_data(nested_branch.shader_id, nested_branch)
 
